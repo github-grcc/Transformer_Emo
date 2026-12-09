@@ -1,0 +1,48 @@
+{
+  "seed": 42,
+  "data": {
+    "version": "emotion_binary_dedup_v1",
+    "processed_dir": "dataset/processed/emotion_binary_dedup_v1",
+    "manifest": "dataset/reports/emotion_binary_dedup_v1.json"
+  },
+  "text": {
+    "lowercase": true,
+    "max_length": 64,
+    "max_vocab": 10000,
+    "min_frequency": 1
+  },
+  "batching": {
+    "batch_size": 64,
+    "min_length": 5
+  },
+  "training": {
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "max_epochs": 10,
+    "early_stopping_patience": 3,
+    "device": "auto",
+    "num_threads": 8
+  },
+  "models": {
+    "fc": {
+      "embedding_dim": 64,
+      "hidden_dim": 64,
+      "dropout": 0.1
+    },
+    "cnn": {
+      "embedding_dim": 64,
+      "num_filters": 32,
+      "kernel_sizes": [3, 4, 5],
+      "dropout": 0.1
+    },
+    "transformer": {
+      "embedding_dim": 64,
+      "ffn_dim": 128,
+      "dropout": 0.1
+    }
+  },
+  "paths": {
+    "artifacts_dir": "artifacts",
+    "results_dir": "results"
+  }
+}

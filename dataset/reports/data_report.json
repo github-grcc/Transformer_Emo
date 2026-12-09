@@ -1,0 +1,191 @@
+{
+  "mapping": {
+    "sadness": "Negative",
+    "joy": "Positive",
+    "love": "Positive",
+    "anger": "Negative",
+    "fear": "Negative"
+  },
+  "excluded": [
+    "surprise"
+  ],
+  "total_retained": 19281,
+  "split_policy": "preserve official split and row order; no balancing or resplitting",
+  "splits": {
+    "train": {
+      "original_count": 16000,
+      "original_emotion_counts": {
+        "sadness": 4666,
+        "joy": 5362,
+        "love": 1304,
+        "anger": 2159,
+        "fear": 1937,
+        "surprise": 572
+      },
+      "removed_surprise": 572,
+      "retained_count": 15428,
+      "dataset_share": 0.8001659664955137,
+      "negative_count": 8762,
+      "positive_count": 6666,
+      "negative_share": 0.5679284417941405,
+      "positive_share": 0.43207155820585946,
+      "majority_class_baseline_accuracy": 0.5679284417941405,
+      "majority_minority_ratio": 1.3144314431443145,
+      "positive_share_shift_from_train_pp": 0.0
+    },
+    "validation": {
+      "original_count": 2000,
+      "original_emotion_counts": {
+        "sadness": 550,
+        "joy": 704,
+        "love": 178,
+        "anger": 275,
+        "fear": 212,
+        "surprise": 81
+      },
+      "removed_surprise": 81,
+      "retained_count": 1919,
+      "dataset_share": 0.09952803277838286,
+      "negative_count": 1037,
+      "positive_count": 882,
+      "negative_share": 0.5403856175091193,
+      "positive_share": 0.45961438249088066,
+      "majority_class_baseline_accuracy": 0.5403856175091193,
+      "majority_minority_ratio": 1.1757369614512472,
+      "positive_share_shift_from_train_pp": 2.7542824285021195
+    },
+    "test": {
+      "original_count": 2000,
+      "original_emotion_counts": {
+        "sadness": 581,
+        "joy": 695,
+        "love": 159,
+        "anger": 275,
+        "fear": 224,
+        "surprise": 66
+      },
+      "removed_surprise": 66,
+      "retained_count": 1934,
+      "dataset_share": 0.10030600072610342,
+      "negative_count": 1080,
+      "positive_count": 854,
+      "negative_share": 0.5584281282316442,
+      "positive_share": 0.4415718717683557,
+      "majority_class_baseline_accuracy": 0.5584281282316442,
+      "majority_minority_ratio": 1.2646370023419204,
+      "positive_share_shift_from_train_pp": 0.9500313562496254
+    }
+  },
+  "checks": [
+    {
+      "name": "train: filtering count",
+      "passed": true,
+      "detail": "仅删除 surprise"
+    },
+    {
+      "name": "train: split share",
+      "passed": true,
+      "detail": "与 80%/10%/10% 目标相差不超过 2 个百分点"
+    },
+    {
+      "name": "train: class balance",
+      "passed": true,
+      "detail": "少数类占比至少 30%（项目经验阈值，不是统计学定理）"
+    },
+    {
+      "name": "train: class distribution shift",
+      "passed": true,
+      "detail": "Positive 占比与训练集相差不超过 5 个百分点"
+    },
+    {
+      "name": "validation: filtering count",
+      "passed": true,
+      "detail": "仅删除 surprise"
+    },
+    {
+      "name": "validation: split share",
+      "passed": true,
+      "detail": "与 80%/10%/10% 目标相差不超过 2 个百分点"
+    },
+    {
+      "name": "validation: class balance",
+      "passed": true,
+      "detail": "少数类占比至少 30%（项目经验阈值，不是统计学定理）"
+    },
+    {
+      "name": "validation: class distribution shift",
+      "passed": true,
+      "detail": "Positive 占比与训练集相差不超过 5 个百分点"
+    },
+    {
+      "name": "validation: evaluation support",
+      "passed": true,
+      "detail": "评估集每类至少 100 条（课程项目初筛阈值，不保证精度置信区间）"
+    },
+    {
+      "name": "test: filtering count",
+      "passed": true,
+      "detail": "仅删除 surprise"
+    },
+    {
+      "name": "test: split share",
+      "passed": true,
+      "detail": "与 80%/10%/10% 目标相差不超过 2 个百分点"
+    },
+    {
+      "name": "test: class balance",
+      "passed": true,
+      "detail": "少数类占比至少 30%（项目经验阈值，不是统计学定理）"
+    },
+    {
+      "name": "test: class distribution shift",
+      "passed": true,
+      "detail": "Positive 占比与训练集相差不超过 5 个百分点"
+    },
+    {
+      "name": "test: evaluation support",
+      "passed": true,
+      "detail": "评估集每类至少 100 条（课程项目初筛阈值，不保证精度置信区间）"
+    }
+  ],
+  "distribution_checks_passed": true,
+  "duplicates": {
+    "normalization": "casefold + whitespace collapse; audit only",
+    "policy": "report only; no automatic deduplication or relabeling",
+    "duplicate_groups": 42,
+    "within_split_extra_rows": {
+      "train": 24,
+      "validation": 2,
+      "test": 0
+    },
+    "cross_split_groups": 16,
+    "cross_split_groups_by_pair": {
+      "train/test": 9,
+      "train/validation": 5,
+      "validation/test": 2
+    },
+    "binary_label_conflict_groups": 0,
+    "original_label_conflict_groups": 41
+  },
+  "source": {
+    "repo_id": "dair-ai/emotion",
+    "config": "split",
+    "revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe",
+    "raw_sha256": {
+      "train": "32c18a71525ea70bf2f25b7989b317c69d7bcc9c82ce090fa91607def18b707d",
+      "validation": "f3831d5c22a10bbc1b01b3cea42da6f8b763910e8b583af2165d037824f0adb5",
+      "test": "f8624603c09c9b8766dd6978cde80197dbf8fb649c43161beb5aaee7da3910d2"
+    },
+    "parquet_sha256": {
+      "train-00000-of-00001.parquet": "10817f0f2ea42358bc62f69a09dfb8bd71701727df6d5a387bea742f3ea06417",
+      "validation-00000-of-00001.parquet": "c70f0e660b5ebd1ea9a37d2a851f516f08a6d6477cdfc11be204e22a2f1102fd",
+      "test-00000-of-00001.parquet": "6f8407fa1ca9c310f55781f082ed73812f6551e8dda2c61973123a121869245b"
+    }
+  },
+  "generated_at_utc": "2026-12-07T07:08:10.660482+00:00",
+  "processed_sha256": {
+    "train": "911cbe1dd7fc4e394bd122fbba1a8b944e11aaa06167e7c06a7c97837ecc7f1e",
+    "validation": "efaf00fbdce8c3a83297188021b435d44a99e5028b3ee5967facb320853031d5",
+    "test": "3129189d327a747f436db86f39572d27205c6126450883ec4c96941e0e0a29fa"
+  }
+}

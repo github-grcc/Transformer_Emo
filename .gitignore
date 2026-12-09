@@ -1,0 +1,15 @@
+# 环境和缓存（不提交）
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.idea/
+.vscode/
+.DS_Store
+dist/
+build/
+*.egg-info/
+
+# 数据、模型和结果均随仓库提供（按用户要求保留）

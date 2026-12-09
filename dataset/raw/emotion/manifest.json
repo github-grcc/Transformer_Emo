@@ -1,0 +1,15 @@
+{
+  "repo_id": "dair-ai/emotion",
+  "config": "split",
+  "revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe",
+  "raw_sha256": {
+    "train": "32c18a71525ea70bf2f25b7989b317c69d7bcc9c82ce090fa91607def18b707d",
+    "validation": "f3831d5c22a10bbc1b01b3cea42da6f8b763910e8b583af2165d037824f0adb5",
+    "test": "f8624603c09c9b8766dd6978cde80197dbf8fb649c43161beb5aaee7da3910d2"
+  },
+  "parquet_sha256": {
+    "train-00000-of-00001.parquet": "10817f0f2ea42358bc62f69a09dfb8bd71701727df6d5a387bea742f3ea06417",
+    "validation-00000-of-00001.parquet": "c70f0e660b5ebd1ea9a37d2a851f516f08a6d6477cdfc11be204e22a2f1102fd",
+    "test-00000-of-00001.parquet": "6f8407fa1ca9c310f55781f082ed73812f6551e8dda2c61973123a121869245b"
+  }
+}

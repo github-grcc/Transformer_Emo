@@ -1,0 +1,66 @@
+{
+  "accuracy": 0.9716,
+  "macro_f1": 0.9712,
+  "per_class": {
+    "Negative": {
+      "precision": 0.9741,
+      "recall": 0.975,
+      "f1": 0.9745,
+      "support": 1080
+    },
+    "Positive": {
+      "precision": 0.9683,
+      "recall": 0.9672,
+      "f1": 0.9678,
+      "support": 854
+    }
+  },
+  "confusion_matrix": [
+    [
+      1053,
+      27
+    ],
+    [
+      28,
+      826
+    ]
+  ],
+  "checkpoint": "/home/grcc/dev/python程序设计/Transformer_Emo/artifacts/transformer_seed42.pt",
+  "model": "transformer",
+  "seed": 42,
+  "split": "test",
+  "count": 1934,
+  "majority_baseline": {
+    "label": 0,
+    "label_name": "Negative",
+    "train_counts": {
+      "0": 8751,
+      "1": 6639
+    },
+    "eval_count": 1934,
+    "accuracy": 0.5584
+  },
+  "parameter_counts": {
+    "total": 673602,
+    "embedding": 640000,
+    "non_embedding": 33602
+  },
+  "device": {
+    "device": "cpu",
+    "python_version": "3.14.10",
+    "torch_version": "2.9.1+cpu",
+    "num_threads": 8,
+    "device_name": "AMD Ryzen 7 6800HS Creator Edition"
+  },
+  "inference": {
+    "measured": true,
+    "includes_tokenization": false,
+    "model_loaded": true,
+    "batch_size": 64,
+    "warmup_batches": 2,
+    "measured_batches": 10,
+    "samples": 640,
+    "ms_per_batch": 2.973,
+    "ms_per_sample": 0.046
+  }
+}

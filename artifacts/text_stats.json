@@ -1,0 +1,73 @@
+{
+  "vocab": {
+    "observed_types": 14908,
+    "observed_tokens": 294593,
+    "vocab_size": 10000,
+    "singleton_types": 7706,
+    "retained_token_rate": 0.9833
+  },
+  "tokenization": "lowercase + whitespace split",
+  "max_length": 64,
+  "splits": {
+    "train": {
+      "count": 15390,
+      "mean": 19.14,
+      "min": 2,
+      "max": 66,
+      "p50": 17,
+      "p90": 35,
+      "p95": 41,
+      "p99": 52,
+      "le_1": 0,
+      "le_2": 8,
+      "le_3": 51,
+      "le_4": 349,
+      "le_5": 826,
+      "tokens": 294593,
+      "unk_tokens": 4910,
+      "unk_rate": 0.0167,
+      "truncated": 1,
+      "truncated_rate": 0.0001
+    },
+    "validation": {
+      "count": 1915,
+      "mean": 18.91,
+      "min": 2,
+      "max": 61,
+      "p50": 17,
+      "p90": 34,
+      "p95": 40,
+      "p99": 52,
+      "le_1": 0,
+      "le_2": 1,
+      "le_3": 7,
+      "le_4": 43,
+      "le_5": 102,
+      "tokens": 36208,
+      "unk_tokens": 1313,
+      "unk_rate": 0.0363,
+      "truncated": 0,
+      "truncated_rate": 0.0
+    },
+    "test": {
+      "count": 1934,
+      "mean": 19.13,
+      "min": 3,
+      "max": 61,
+      "p50": 17,
+      "p90": 35,
+      "p95": 41,
+      "p99": 51,
+      "le_1": 0,
+      "le_2": 0,
+      "le_3": 3,
+      "le_4": 34,
+      "le_5": 90,
+      "tokens": 37004,
+      "unk_tokens": 1356,
+      "unk_rate": 0.0366,
+      "truncated": 0,
+      "truncated_rate": 0.0
+    }
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "version": "emotion_binary_dedup_v1",
+  "source": {
+    "repo_id": "dair-ai/emotion",
+    "config": "split",
+    "revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe"
+  },
+  "labels": {
+    "0": "Negative",
+    "1": "Positive"
+  },
+  "normalization": "casefold + whitespace collapse (matching only)",
+  "priority": [
+    "test",
+    "validation",
+    "train"
+  ],
+  "tie_break": "lowest original row index",
+  "input_sha256": {
+    "train": "911cbe1dd7fc4e394bd122fbba1a8b944e11aaa06167e7c06a7c97837ecc7f1e",
+    "validation": "efaf00fbdce8c3a83297188021b435d44a99e5028b3ee5967facb320853031d5",
+    "test": "3129189d327a747f436db86f39572d27205c6126450883ec4c96941e0e0a29fa"
+  },
+  "splits": {
+    "train": {
+      "before": 15428,
+      "removed": 38,
+      "retained": 15390,
+      "negative": 8751,
+      "positive": 6639,
+      "sha256": "6b386e675b6467c3fa2995fc09489db69efb26e3c88c383b941f4687b900c600"
+    },
+    "validation": {
+      "before": 1919,
+      "removed": 4,
+      "retained": 1915,
+      "negative": 1036,
+      "positive": 879,
+      "sha256": "a8b13860154251c247f283dc92ca34947e9ec58fe7e56426ed2c27e4a76f4d46"
+    },
+    "test": {
+      "before": 1934,
+      "removed": 0,
+      "retained": 1934,
+      "negative": 1080,
+      "positive": 854,
+      "sha256": "3129189d327a747f436db86f39572d27205c6126450883ec4c96941e0e0a29fa"
+    }
+  },
+  "remaining_duplicate_groups": 0,
+  "removals": [
+    {
+      "removed_id": "validation:603",
+      "kept_id": "validation:300",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "validation:879",
+      "kept_id": "test:575",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "validation:1788",
+      "kept_id": "test:86",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "validation:1993",
+      "kept_id": "validation:774",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:112",
+      "kept_id": "test:1887",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:556",
+      "kept_id": "validation:1626",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:1793",
+      "kept_id": "test:959",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:2112",
+      "kept_id": "validation:478",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:2649",
+      "kept_id": "validation:1672",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:5067",
+      "kept_id": "train:1501",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:6034",
+      "kept_id": "test:1026",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:6133",
+      "kept_id": "train:4476",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:6563",
+      "kept_id": "train:364",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:7623",
+      "kept_id": "train:1625",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:7645",
+      "kept_id": "test:917",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:8135",
+      "kept_id": "validation:466",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:8229",
+      "kept_id": "test:586",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:8246",
+      "kept_id": "train:3508",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:8258",
+      "kept_id": "validation:60",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:8996",
+      "kept_id": "test:265",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:9596",
+      "kept_id": "train:9069",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:9687",
+      "kept_id": "train:4776",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:9769",
+      "kept_id": "train:4602",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:9786",
+      "kept_id": "train:9071",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:10117",
+      "kept_id": "train:9131",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:10581",
+      "kept_id": "train:7723",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:11273",
+      "kept_id": "train:7582",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:11354",
+      "kept_id": "train:8775",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:11898",
+      "kept_id": "test:502",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:12441",
+      "kept_id": "train:1802",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:12892",
+      "kept_id": "train:11013",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:13236",
+      "kept_id": "train:9605",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:13846",
+      "kept_id": "train:4975",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:13880",
+      "kept_id": "train:7333",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:14464",
+      "kept_id": "test:262",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:14926",
+      "kept_id": "train:5905",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:15315",
+      "kept_id": "train:10344",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:15329",
+      "kept_id": "train:2949",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:15360",
+      "kept_id": "test:353",
+      "reason": "cross_split"
+    },
+    {
+      "removed_id": "train:15572",
+      "kept_id": "train:8804",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:15705",
+      "kept_id": "train:5277",
+      "reason": "within_split"
+    },
+    {
+      "removed_id": "train:15876",
+      "kept_id": "train:10327",
+      "reason": "within_split"
+    }
+  ]
+}

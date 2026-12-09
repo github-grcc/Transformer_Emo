@@ -1,0 +1,7 @@
+# CPU 训练依赖。安装：
+#   uv pip install --python .venv/bin/python -r requirements-train.txt --index-strategy unsafe-best-match
+# 有 CUDA 的机器按 PyTorch 官网安装对应 torch 后，可跳过本文件的 torch 行。
+-r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu
+matplotlib==3.11.2
