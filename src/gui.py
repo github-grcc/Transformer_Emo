@@ -26,7 +26,7 @@ from .data_map.text import LABEL_NAMES, PAD_ID
 from .inference import Predictor
 
 MODELS = ("fc", "cnn", "transformer")
-SEEDS = ("42", "43", "44")
+SEEDS = ("42", "123", "2026")
 SAMPLES = {
     "正类": "i feel happy and full of hope",
     "负类": "i feel sad and hopeless",

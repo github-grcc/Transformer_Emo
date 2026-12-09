@@ -1,7 +1,7 @@
 # 项目实现流程与架构设计
 
 本文是任务二「Transformer 编码器实现文本情感二分类」的实施规格，面向全组交接。
-数据下载、标签映射、审计和去重版导出已完成；分词/词表/batch、三个模型、训练评估、推理和注意力可视化也已实现，并通过单元测试与单 seed CPU 验证。下文保留实现规格，状态见 §8。
+数据下载、标签映射、审计和去重版导出已完成；分词/词表/batch、三个模型、训练评估、推理和注意力可视化也已实现，并通过单元测试与 seed 42/123/2026 的 CPU 验证。下文保留实现规格，状态见 §8。
 环境初始化和现有命令见 [README](README.md)，课程原始要求见 [任务文档](refs/翻转课堂2.md)。
 
 ## 1. 已确定的技术路线
@@ -12,7 +12,7 @@
 - 两个对照模型为平均词嵌入加 MLP 的全连接基线，以及多卷积核 TextCNN。
 - 三个模型共用数据版本、分词、词表、标签映射和评估规则。
 - 纯 CPU 是必须支持的训练路径；默认自动检测，PyTorch 检测到可用 GPU 时优先加速，否则使用 CPU。现场可加载 checkpoint 做推理和注意力展示。
-- 本机已安装 CPU 版 PyTorch 2.9.1 和 matplotlib，完成单 seed 快速验证；尚未配置 GPU。
+- 本机已安装 CPU 版 PyTorch 2.9.1 和 matplotlib，完成 seed 42/123/2026 三种子验证；尚未配置 GPU。
 
 ```mermaid
 flowchart TD
@@ -214,7 +214,7 @@ forward(input_ids, attention_mask, return_features=False, return_attention=False
 FC feature 指池化后、MLP 前的句向量；CNN 指拼接后、dropout 前的句向量；
 Transformer 指池化后、dropout 前的句向量。允许各模型 feature 维度不同，统一的是分类输出和评估接口。
 
-## 5. 训练与对比实验（已实现；单 seed CPU 验证）
+## 5. 训练与对比实验（已实现；三种子 CPU 验证）
 
 ### 5.1 第一轮候选配置
 
@@ -325,7 +325,7 @@ results/                       # history、指标、逐样本预测和热力图
 | 分词、词表、batch | 已完成 | 仅训练集建词表；保存配置；未知词、短句、空输入行为明确 |
 | 三模型前向传播 | 已完成 | 统一 logits `[B,2]`；池化和 mask 正确 |
 | 训练与恢复 | 已完成 | 小批量能学习；保存加载前后 eval 输出一致 |
-| 正式对比 | 进行中 | 单 seed 42 已跑通；seed 43/44、均值和标准差汇总待完成 |
+| 正式对比 | 已完成 | seed 42/123/2026 已跑通；均值、标准差和每 seed 结果已保存 |
 | 可视化与展示 | 已完成脚本，待整理报告 | 已生成 3 张热力图；推理演示可离线运行 |
 
 必要正确性检查：
@@ -338,7 +338,7 @@ results/                       # history、指标、逐样本预测和热力图
 - 人工输入、离线评估使用同一分词与词表；标签方向保持 0=Negative、1=Positive。
 
 上述检查已由 `src/models/test_models.py`、`src/test_dataset.py`、`src/test_pipeline.py` 覆盖；
-运行 `python -m unittest discover -s src -v` 即可复跑。单 seed 快速结果和命令见 [README](README.md)。
+运行 `python -m unittest discover -s src -v` 即可复跑。三种子结果和命令见 [README](README.md)。
 
 ## 9. 参考与定位
 
@@ -347,4 +347,4 @@ results/                       # history、指标、逐样本预测和热力图
 - [Attention Is All You Need](https://arxiv.org/abs/1706.03762)：Transformer 架构来源。
 - [Convolutional Neural Networks for Sentence Classification](https://arxiv.org/abs/1408.5882)：TextCNN 思路来源；本文采用从零训练的轻量配置，并非严格复现实验。
 
-本文超参数、短句规则和检查阈值是本项目设计选择；单 seed 实测已记录在 README，正式三 seed 结论仍需补跑。
+本文超参数、短句规则和检查阈值是本项目设计选择；seed 42/123/2026 的三种子实测已记录在 README。

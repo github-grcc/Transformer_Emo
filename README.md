@@ -22,15 +22,15 @@
 | 模块 | 状态 |
 |---|---|
 | uv / Python 3.14 环境与数据处理依赖 | 已完成；已验证 CPython 3.14.10 |
-| 训练依赖（CPU PyTorch 2.9.1 + matplotlib） | 已完成；单 seed 验证 |
+| 训练依赖（CPU PyTorch 2.9.1 + matplotlib） | 已完成；三种子验证 |
 | 原始数据下载、surprise 过滤、二分类映射 | 已实现并运行 |
 | 数量、类别比例、重复与冲突审计 | 已实现并运行 |
 | 实验用去重版本 | 已冻结并打包，三个模型使用同一版本 |
 | 分词、词表、batch | 已实现；只从冻结版 train 建词表 |
 | FC、CNN、Transformer | 已实现，统一 `logits [B,2]` 接口 |
-| 训练、评估、checkpoint、推理与可视化 | 已实现；CPU 单 seed 已验证 |
+| 训练、评估、checkpoint、推理与可视化 | 已实现；CPU 三种子已验证 |
 | Tkinter 图形界面 | 已实现：单句推理、注意力连接图/热力图切换、模型对比 |
-| 3 seed 正式对比与报告图表 | 待完成 |
+| 3 seed 正式对比 | 已完成：seed 42 / 123 / 2026 |
 
 `requirements.txt` 只包含数据处理依赖；训练额外依赖见 `requirements-train.txt`（CPU 版 PyTorch 2.9.1 + matplotlib），不会影响只做数据处理的环境。
 
@@ -46,7 +46,7 @@
 
 统一输出 logits `[B,2]`，类别为 `0=Negative`、`1=Positive`。
 CNN 的 padding/短句处理、Transformer mask、训练配置及公平对比规则见 [workflow.md](workflow.md)。
-这些是统一起点配置；本机 CPU 单 seed 快速结果见下文，正式三 seed 结论待补跑。
+这些是统一起点配置；本机 CPU 三种子结果见下文。
 
 ## 数据集与当前统计
 
@@ -181,27 +181,26 @@ uv pip check --python .venv/bin/python
 - 词表、文本统计和 checkpoint 写入 `artifacts/`；指标、历史、逐样本预测和热力图写入 `results/<model>/seed<seed>/`。
 - 分词保留标点和否定词，不做停用词/词干处理；标点附着会增加词形稀疏性，报告中需说明这一局限。
 - checkpoint 内含词表、分词规则、标签映射、数据哈希、种子、最佳 epoch 和验证指标，推理不会重新建词表。
-- `--seed 43`、`--max-epochs`、`--batch-size`、`--learning-rate`、`--num-threads` 可用于复现实验。
+- `--seed 123`、`--max-epochs`、`--batch-size`、`--learning-rate`、`--num-threads` 可用于复现实验。
 - train 入口自动在最佳验证 checkpoint 上评估一次 test；`evaluate` 可重复评估其他 split 或机器。
 - 单元测试覆盖动态 padding、CNN 短句/无效窗口、Transformer PAD key、attention 行和、三模型 PAD 不变性、checkpoint 加载前后预测一致性。
 - 图形界面：`.venv/bin/python -m src.gui`，支持输入句子选模型推理、查看概率、切换自注意力连接图/热力图、对比三个模型指标。
 
-### 单 seed 快速验证（非最终结果）
+### 三种子正式结果（seed 42 / 123 / 2026）
 
-在本机 AMD Ryzen 7 6800HS、CPU 8 线程、`torch 2.9.1+cpu`、batch 64、seed 42 下跑通；
-表中是验证集选模后的 test 结果，仅用于确认流程，不是三 seed 正式结论。
+在本机 AMD Ryzen 7 6800HS、CPU 8 线程、`torch 2.9.1+cpu`、batch 64 下训练；
+表中是验证集选模后的 test 指标，数值为三个 seed 的 **均值 ± 样本标准差（n=3）**。
 
-| 模型 | 最佳 epoch | Test Accuracy | Test Macro-F1 | 训练耗时（秒） | 总参数量 |
-|---|---:|---:|---:|---:|---:|
-| FC | 5 | 0.9592 | 0.9586 | 5.7 | 644,290 |
-| CNN | 2 | 0.9881 | 0.9879 | 9.9 | 664,866 |
-| Transformer | 3 | 0.9716 | 0.9712 | 20.0 | 673,602 |
+| 模型 | Accuracy | Macro-F1 | Negative F1 | Positive F1 | 训练耗时（秒） | 总参数量 |
+|---|---:|---:|---:|---:|---:|---:|
+| FC | 0.9607 ± 0.0041 | 0.9602 ± 0.0041 | 0.9646 ± 0.0037 | 0.9559 ± 0.0047 | 5.92 ± 0.75 | 644,290 |
+| CNN | 0.9895 ± 0.0020 | 0.9893 ± 0.0020 | 0.9906 ± 0.0018 | 0.9882 ± 0.0022 | 15.19 ± 4.59 | 664,866 |
+| Transformer | 0.9700 ± 0.0056 | 0.9697 ± 0.0056 | 0.9730 ± 0.0054 | 0.9663 ± 0.0057 | 20.10 ± 0.13 | 673,602 |
 
 三个模型都明显高于多数类基线 0.5584；本机 CPU 上单次训练均远低于 10 分钟。
 训练计时从首个训练 batch 到最后一轮验证结束，包含逐 epoch 验证，不含 checkpoint 写盘和测试评估。
-CNN 在该数据版本上高于 Transformer，结果按实测记录，不预设 Transformer 一定更优。
-正式报告仍需跑 seed 43/44、汇总均值和标准差，并补充混淆矩阵、每类指标和硬件说明。
-本次生成的 3 张注意力图位于 `results/transformer/seed42/attention/`。
+CNN 在三个 seed 上均高于 Transformer（Macro-F1 均值 0.9893 对 0.9697），结果按实测记录，不预设 Transformer 一定更优。
+每个 seed 的完整指标、预测和训练历史在 `results/{model}/seed{seed}/`；三种子 transformer 的注意力图也保存在对应目录。
 
 ## 仓库与输出结构
 
@@ -274,11 +273,11 @@ dataset/
 
 ## 后续开发与展示
 
-算法代码已全部实现；下一步是正式实验和展示材料：
+算法代码和三种子实验已完成；下一步是展示材料：
 
-- 用 seed 42/43/44 跑三个模型，汇总均值与标准差，保留所有试验记录；
-- 汇总 Accuracy、Macro-F1、每类 Precision/Recall/F1、混淆矩阵、参数量和 CPU 实测耗时；
-- 用 `visualize_attention.py` 固定 3 个测试样本，整理热力图和错误分析；
+- seed 42 / 123 / 2026 的均值和标准差已汇总在上文；
+- 每个 seed 的完整 Accuracy、Macro-F1、每类指标、混淆矩阵、参数量和 CPU 耗时在 `results/`；
+- 用 `visualize_attention.py` 或 GUI 固定 3 个测试样本，整理热力图和错误分析；
 - 补充 PPT、分工表和演示视频，按课程要求打包。
 
 训练须支持纯 CPU，不要求组员有 GPU。训练入口默认 `auto`：仅在 PyTorch 检测到支持的 GPU 后优先使用它，否则回退 CPU；保留显式 `cpu` 模式供计时。现场可加载 checkpoint 和配套词表演示。
