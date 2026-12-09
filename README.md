@@ -29,7 +29,7 @@
 | 分词、词表、batch | 已实现；只从冻结版 train 建词表 |
 | FC、CNN、Transformer | 已实现，统一 `logits [B,2]` 接口 |
 | 训练、评估、checkpoint、推理与可视化 | 已实现；CPU 三种子已验证 |
-| Tkinter 图形界面 | 已实现：单句推理、注意力连接图/热力图切换、模型对比 |
+| Tkinter 图形界面 | 已实现：单句推理、池化切换、注意力连接图/热力图、模型对比 |
 | 3 seed 正式对比 | 已完成：seed 42 / 123 / 2026 |
 | Transformer 池化消融 | 已完成：mean / max / attention |
 
@@ -185,7 +185,7 @@ uv pip check --python .venv/bin/python
 - `--seed 123`、`--max-epochs`、`--batch-size`、`--learning-rate`、`--num-threads` 可用于复现实验。
 - train 入口自动在最佳验证 checkpoint 上评估一次 test；`evaluate` 可重复评估其他 split 或机器。
 - 单元测试覆盖动态 padding、CNN 短句/无效窗口、Transformer PAD key、attention 行和、三模型 PAD 不变性、checkpoint 加载前后预测一致性。
-- 图形界面：`.venv/bin/python -m src.gui`，支持输入句子选模型推理、查看概率、切换自注意力连接图/热力图、对比三个模型指标。
+- 图形界面：`.venv/bin/python -m src.gui`，支持输入句子选模型、切换 Transformer 池化、查看概率、切换自注意力连接图/热力图、对比三个模型及池化变体指标。
 
 ### 三种子正式结果（seed 42 / 123 / 2026）
 

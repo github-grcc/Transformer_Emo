@@ -132,7 +132,7 @@ class EmotionApp:
         text_frame = ttk.Frame(left)
         text_frame.pack(fill="x", pady=(4, 6))
         self.text_input = tk.Text(
-            text_frame, width=24, height=4, wrap="word",
+            text_frame, width=24, height=3, wrap="word",
             font=(self.family, 11), undo=True,
         )
         text_scroll = ttk.Scrollbar(text_frame, orient="vertical", command=self.text_input.yview)
@@ -156,31 +156,41 @@ class EmotionApp:
 
         self.model_var = tk.StringVar(value="transformer")
         self.seed_var = tk.StringVar(value="42")
+        self.pooling_var = tk.StringVar(value="mean")
         self.checkpoint_var = tk.StringVar()
 
         ttk.Label(settings, text="模型").grid(row=0, column=0, sticky="w", pady=1)
         model_box = ttk.Combobox(
             settings, textvariable=self.model_var, values=MODELS,
-            state="readonly", width=12,
+            state="readonly", width=14,
         )
-        model_box.grid(row=0, column=1, sticky="w", padx=(6, 8), pady=2)
-        model_box.bind("<<ComboboxSelected>>", lambda _event: self._reset_checkpoint())
+        model_box.grid(row=0, column=1, columnspan=3,
+                       sticky="w", padx=(6, 0), pady=2)
+        model_box.bind("<<ComboboxSelected>>", lambda _event: self._on_model_change())
 
-        ttk.Label(settings, text="seed").grid(row=0, column=2, sticky="w", pady=1)
+        ttk.Label(settings, text="seed").grid(row=1, column=0, sticky="w", pady=1)
         seed_box = ttk.Combobox(
             settings, textvariable=self.seed_var, values=SEEDS,
             state="readonly", width=5,
         )
-        seed_box.grid(row=0, column=3, sticky="w", padx=(6, 0), pady=2)
+        seed_box.grid(row=1, column=1, sticky="w", padx=(6, 0), pady=1)
         seed_box.bind("<<ComboboxSelected>>", lambda _event: self._reset_checkpoint())
 
-        ttk.Label(settings, text="路径").grid(row=1, column=0, sticky="w", pady=1)
+        ttk.Label(settings, text="池化").grid(row=1, column=2, sticky="w", pady=1)
+        self.pooling_box = ttk.Combobox(
+            settings, textvariable=self.pooling_var, values=("mean", "max", "attention"),
+            state="readonly", width=10,
+        )
+        self.pooling_box.grid(row=1, column=3, sticky="w", padx=(6, 0), pady=1)
+        self.pooling_box.bind("<<ComboboxSelected>>", lambda _event: self._reset_checkpoint())
+
+        ttk.Label(settings, text="路径").grid(row=2, column=0, sticky="w", pady=1)
         ttk.Entry(settings, textvariable=self.checkpoint_var, width=18).grid(
-            row=1, column=1, columnspan=2, sticky="ew", padx=(6, 4), pady=1
+            row=2, column=1, columnspan=2, sticky="ew", padx=(6, 4), pady=1
         )
         ttk.Button(
             settings, text="浏览", width=5, command=self._browse_checkpoint
-        ).grid(row=1, column=3, sticky="w", pady=1)
+        ).grid(row=2, column=3, sticky="w", pady=1)
 
         button_row = ttk.Frame(left)
         button_row.pack(fill="x", pady=(8, 0))
@@ -242,6 +252,14 @@ class EmotionApp:
         )
         compare_seed_box.pack(side="left", padx=(6, 10))
         compare_seed_box.bind("<<ComboboxSelected>>", lambda _event: self._refresh_comparison())
+        ttk.Label(toolbar, text="Transformer 池化").pack(side="left")
+        self.compare_pooling_var = tk.StringVar(value="mean")
+        compare_pooling_box = ttk.Combobox(
+            toolbar, textvariable=self.compare_pooling_var,
+            values=("mean", "max", "attention"), state="readonly", width=10,
+        )
+        compare_pooling_box.pack(side="left", padx=(6, 10))
+        compare_pooling_box.bind("<<ComboboxSelected>>", lambda _event: self._refresh_comparison())
         ttk.Button(toolbar, text="刷新指标", command=self._refresh_comparison).pack(side="left")
         self.compare_status = tk.StringVar(value="")
         ttk.Label(toolbar, textvariable=self.compare_status, style="Subtitle.TLabel").pack(
@@ -260,7 +278,7 @@ class EmotionApp:
             "params": "参数量", "train": "训练秒数",
         }
         widths = {
-            "model": 140, "accuracy": 90, "macro_f1": 90, "neg_f1": 110,
+            "model": 180, "accuracy": 90, "macro_f1": 90, "neg_f1": 110,
             "pos_f1": 110, "params": 110, "train": 110,
         }
         for column in columns:
@@ -280,8 +298,20 @@ class EmotionApp:
         self.compare_canvas.get_tk_widget().pack(fill="both", expand=True)
 
     # ------------------------------------------------------------- checkpoints
+    def _on_model_change(self) -> None:
+        transformer = self.model_var.get() == "transformer"
+        if not transformer:
+            self.pooling_var.set("mean")
+        self.pooling_box.configure(state="readonly" if transformer else "disabled")
+        self._reset_checkpoint()
+
     def _reset_checkpoint(self) -> None:
-        path = ROOT / "artifacts" / f"{self.model_var.get()}_seed{self.seed_var.get()}.pt"
+        model = self.model_var.get()
+        pooling = self.pooling_var.get()
+        run_name = model
+        if model == "transformer" and pooling != "mean":
+            run_name = f"transformer_{pooling}"
+        path = ROOT / "artifacts" / f"{run_name}_seed{self.seed_var.get()}.pt"
         self.checkpoint_var.set(str(path))
         self.current_attention = None
         if hasattr(self, "attention_canvas"):
@@ -378,7 +408,8 @@ class EmotionApp:
             f"Negative: {probabilities[0]:.4f}    Positive: {probabilities[1]:.4f}"
         )
         truncated = len(predictor.preprocessor.tokenize(text)) > predictor.preprocessor.max_length
-        detail = f"模型: {actual_model}    词数: {len(tokens)}"
+        actual_pooling = predictor.checkpoint.get("model_config", {}).get("pooling", "mean")
+        detail = f"模型: {actual_model}    池化: {actual_pooling}    词数: {len(tokens)}"
         if truncated:
             detail += "（已截断到前 64 个 token）"
         self._draw_probability(probabilities)
@@ -550,22 +581,33 @@ class EmotionApp:
     # --------------------------------------------------------------- comparison
     def _refresh_comparison(self) -> None:
         seed = self.compare_seed_var.get()
+        pooling = self.compare_pooling_var.get()
         results_root = ROOT / "results"
         self.compare_table.delete(*self.compare_table.get_children())
         rows = []
         for model in MODELS:
-            run = _read_json(results_root / model / f"seed{seed}" / "run.json")
-            metrics = _read_json(results_root / model / f"seed{seed}" / "test_metrics.json")
+            run_name = model
+            display = model.upper()
+            if model == "transformer":
+                run_name = "transformer" if pooling == "mean" else f"transformer_{pooling}"
+                display = {
+                    "mean": "TRANSFORMER",
+                    "max": "TRANSFORMER-MAX",
+                    "attention": "TRANSFORMER-ATTN",
+                }[pooling]
+            run = _read_json(results_root / run_name / f"seed{seed}" / "run.json")
+            metrics = _read_json(results_root / run_name / f"seed{seed}" / "test_metrics.json")
             if metrics is None:
-                values = (model.upper(), "—", "—", "—", "—", "—", "—")
+                values = (display, "—", "—", "—", "—", "—", "—")
                 self.compare_table.insert("", "end", values=values, tags=("missing",))
-                rows.append({"model": model, "accuracy": None, "macro_f1": None})
+                rows.append({"model": model, "display": display,
+                             "accuracy": None, "macro_f1": None})
                 continue
             per_class = metrics.get("per_class", {})
             parameters = metrics.get("parameter_counts") or (run or {}).get("parameters") or {}
             train_seconds = (run or {}).get("timing", {}).get("train_seconds")
             values = (
-                model.upper(),
+                display,
                 _fmt(metrics.get("accuracy")),
                 _fmt(metrics.get("macro_f1")),
                 _fmt(per_class.get("Negative", {}).get("f1")),
@@ -576,12 +618,13 @@ class EmotionApp:
             self.compare_table.insert("", "end", values=values)
             rows.append({
                 "model": model,
+                "display": display,
                 "accuracy": metrics.get("accuracy"),
                 "macro_f1": metrics.get("macro_f1"),
             })
 
         found = sum(row["accuracy"] is not None for row in rows)
-        self.compare_status.set(f"seed {seed}: 找到 {found}/3 个模型的 test 指标")
+        self.compare_status.set(f"seed {seed} / {pooling}: {found}/3")
         self._draw_comparison(rows)
 
     def _draw_comparison(self, rows: list[dict]) -> None:
@@ -608,7 +651,7 @@ class EmotionApp:
                 [center + offset for center in group_centers],
                 [row["accuracy"], row["macro_f1"]],
                 width=bar_width * 0.9,
-                label=row["model"].upper(),
+                label=row["display"],
                 color=colors.get(row["model"], "#777777"),
             )
             for bar in bars:
