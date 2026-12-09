@@ -122,7 +122,7 @@ def evaluate_checkpoint(
 
     output_dir = resolve_path(output_dir) if output_dir else (
         resolve_path(config["paths"]["results_dir"])
-        / payload["model_name"] / f"seed{payload['seed']}"
+        / payload.get("run_name", payload["model_name"]) / f"seed{payload['seed']}"
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / f"{split}_metrics.json").write_text(

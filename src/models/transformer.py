@@ -7,7 +7,7 @@ import math
 import torch
 from torch import nn
 
-from .common import create_embedding, masked_mean
+from .common import AttentionPooling, create_embedding, masked_max, masked_mean
 from .encoder import EncoderLayer
 
 
@@ -37,11 +37,16 @@ class TransformerClassifier(nn.Module):
         ffn_dim: int = 128,
         dropout: float = 0.1,
         num_classes: int = 2,
+        pooling: str = "mean",
     ):
         super().__init__()
+        if pooling not in {"mean", "max", "attention"}:
+            raise ValueError(f"未知池化方式：{pooling}")
+        self.pooling = pooling
         self.embedding = create_embedding(vocab_size, embedding_dim)
         self.position = SinusoidalPositionalEncoding(embedding_dim)
         self.encoder = EncoderLayer(embedding_dim, ffn_dim, dropout)
+        self.pooler = AttentionPooling(embedding_dim) if pooling == "attention" else None
         self.dropout = nn.Dropout(dropout)
         self.classifier = nn.Linear(embedding_dim, num_classes)
 
@@ -56,8 +61,13 @@ class TransformerClassifier(nn.Module):
         x = self.position(self.embedding(input_ids))
         # 单层编码器，允许所有有效 token 双向交互
         hidden, attention = self.encoder(x, attention_mask, return_attention)
-        # 池化排除 PAD 行，再进入分类头
-        features = masked_mean(hidden, attention_mask)
+        # 池化排除 PAD 行；mean/max/attention 用于池化消融
+        if self.pooling == "max":
+            features = masked_max(hidden, attention_mask)
+        elif self.pooling == "attention":
+            features = self.pooler(hidden, attention_mask)
+        else:
+            features = masked_mean(hidden, attention_mask)
         logits = self.classifier(self.dropout(features))
         return {
             "logits": logits,

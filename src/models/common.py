@@ -23,6 +23,26 @@ def masked_mean(x: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
     return (x * weights).sum(dim=1) / weights.sum(dim=1).clamp_min(1.0)
 
 
+def masked_max(x: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+    """只在真实 token 上取最大值，PAD 不参与句向量。"""
+    masked = x.masked_fill(~attention_mask.unsqueeze(-1), float("-inf"))
+    return masked.max(dim=1).values
+
+
+class AttentionPooling(nn.Module):
+    """可学习的注意力池化：给每个真实 token 学一个汇总权重。"""
+
+    def __init__(self, dim: int):
+        super().__init__()
+        self.score = nn.Linear(dim, 1)
+
+    def forward(self, x: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+        scores = self.score(x).squeeze(-1)
+        scores = scores.masked_fill(~attention_mask, float("-inf"))
+        weights = torch.softmax(scores, dim=-1)
+        return (weights.unsqueeze(-1) * x).sum(dim=1)
+
+
 def parameter_counts(model: nn.Module) -> dict:
     """同时报告总参数量和非 embedding 参数量，便于解释容量差异。"""
     total = sum(parameter.numel() for parameter in model.parameters())

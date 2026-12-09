@@ -31,6 +31,7 @@
 | 训练、评估、checkpoint、推理与可视化 | 已实现；CPU 三种子已验证 |
 | Tkinter 图形界面 | 已实现：单句推理、注意力连接图/热力图切换、模型对比 |
 | 3 seed 正式对比 | 已完成：seed 42 / 123 / 2026 |
+| Transformer 池化消融 | 已完成：mean / max / attention |
 
 `requirements.txt` 只包含数据处理依赖；训练额外依赖见 `requirements-train.txt`（CPU 版 PyTorch 2.9.1 + matplotlib），不会影响只做数据处理的环境。
 
@@ -201,6 +202,37 @@ uv pip check --python .venv/bin/python
 训练计时从首个训练 batch 到最后一轮验证结束，包含逐 epoch 验证，不含 checkpoint 写盘和测试评估。
 CNN 在三个 seed 上均高于 Transformer（Macro-F1 均值 0.9893 对 0.9697），结果按实测记录，不预设 Transformer 一定更优。
 每个 seed 的完整指标、预测和训练历史在 `results/{model}/seed{seed}/`；三种子 transformer 的注意力图也保存在对应目录。
+
+### Transformer 池化消融
+
+保持 embedding、编码器、数据、训练协议不变，只替换句级池化方式：
+
+| 池化方式 | Accuracy | Macro-F1 | 相对 mean 的 Macro-F1 |
+|---|---:|---:|---:|
+| mean（主方案） | 0.9700 ± 0.0056 | 0.9697 ± 0.0056 | — |
+| max | 0.9759 ± 0.0051 | 0.9756 ± 0.0051 | +0.0059 |
+| attention | 0.9741 ± 0.0060 | 0.9738 ± 0.0060 | +0.0041 |
+
+- max 在三个 seed 上都优于 mean；attention 有两个 seed 优于 mean，但 seed 2026 变差；
+- attention pooling 多 65 个参数（总参数量 673,667），max 与 mean 参数量相同；
+- 三种池化仍都低于 CNN 的 Macro-F1 0.9893，说明差距不只来自池化；
+- 主方案仍保留 mean pooling，以上仅作为消融，不参与正式模型选择。
+
+消融 checkpoint 和结果：
+
+```text
+artifacts/transformer_max_seed{42,123,2026}.pt
+artifacts/transformer_attention_seed{42,123,2026}.pt
+results/transformer_max/seed{42,123,2026}/
+results/transformer_attention/seed{42,123,2026}/
+```
+
+复现示例：
+
+```bash
+python -m src.train --model transformer --device cpu --seed 42 --pooling max
+python -m src.train --model transformer --device cpu --seed 42 --pooling attention
+```
 
 ## 仓库与输出结构
 

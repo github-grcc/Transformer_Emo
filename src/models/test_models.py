@@ -103,6 +103,44 @@ class ModelTests(unittest.TestCase):
                 logits_short = model(*batch_with(short_other))["logits"][0]
             self.assertTrue(torch.allclose(logits_long, logits_short, atol=1e-5), name)
 
+    def test_transformer_pooling_variants(self):
+        input_ids, mask = make_batch([12, 7, 1])
+        for pooling in ("mean", "max", "attention"):
+            config = {"embedding_dim": 8, "ffn_dim": 16, "dropout": 0.1, "pooling": pooling}
+            torch.manual_seed(0)
+            model = build_model("transformer", VOCAB_SIZE, config)
+            model.eval()
+            output = model(input_ids, mask, return_features=True, return_attention=True)
+            self.assertEqual(output["logits"].shape, (3, 2))
+            self.assertEqual(output["features"].shape, (3, 8))
+            self.assertEqual(output["attention"].shape, (3, 1, 12, 12))
+            self.assertTrue(torch.isfinite(output["features"]).all())
+
+    def test_pooling_padding_invariance(self):
+        sent = torch.tensor([2, 3, 4, 5, 6, 7])
+        long_other = torch.tensor(list(range(2, 12)))
+        short_other = torch.tensor([2, 3, 4])
+
+        def batch_with(other):
+            length = max(6, len(other), 5)
+            input_ids = torch.zeros((2, length), dtype=torch.long)
+            mask = torch.zeros((2, length), dtype=torch.bool)
+            input_ids[0, :6] = sent
+            mask[0, :6] = True
+            input_ids[1, :len(other)] = other
+            mask[1, :len(other)] = True
+            return input_ids, mask
+
+        for pooling in ("mean", "max", "attention"):
+            config = {"embedding_dim": 8, "ffn_dim": 16, "dropout": 0.1, "pooling": pooling}
+            torch.manual_seed(0)
+            model = build_model("transformer", VOCAB_SIZE, config)
+            model.eval()
+            with torch.no_grad():
+                logits_long = model(*batch_with(long_other))["logits"][0]
+                logits_short = model(*batch_with(short_other))["logits"][0]
+            self.assertTrue(torch.allclose(logits_long, logits_short, atol=1e-5), pooling)
+
     def test_fc_is_permutation_invariant(self):
         model = make_model("fc")
         model.eval()

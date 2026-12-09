@@ -21,6 +21,7 @@ def save_checkpoint(
     preprocessor: TextPreprocessor,
     *,
     seed: int,
+    run_name: str | None = None,
     best_epoch: int,
     best_val_metrics: dict,
     config: dict,
@@ -31,6 +32,7 @@ def save_checkpoint(
     payload = {
         "format_version": FORMAT_VERSION,
         "model_name": model_name,
+        "run_name": run_name or model_name,
         "model_config": model_config,
         "state_dict": {key: value.detach().cpu() for key, value in model.state_dict().items()},
         "vocab": preprocessor.to_dict(),

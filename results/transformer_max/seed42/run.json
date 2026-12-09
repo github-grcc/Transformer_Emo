@@ -1,0 +1,227 @@
+{
+  "model": "transformer",
+  "run_name": "transformer_max",
+  "pooling": "max",
+  "seed": 42,
+  "best_epoch": 2,
+  "config": {
+    "seed": 42,
+    "data": {
+      "version": "emotion_binary_dedup_v1",
+      "processed_dir": "dataset/processed/emotion_binary_dedup_v1",
+      "manifest": "dataset/reports/emotion_binary_dedup_v1.json"
+    },
+    "text": {
+      "lowercase": true,
+      "max_length": 64,
+      "max_vocab": 10000,
+      "min_frequency": 1
+    },
+    "batching": {
+      "batch_size": 64,
+      "min_length": 5
+    },
+    "training": {
+      "learning_rate": 0.001,
+      "weight_decay": 0.0,
+      "max_epochs": 10,
+      "early_stopping_patience": 3,
+      "device": "cpu",
+      "num_threads": 8
+    },
+    "models": {
+      "fc": {
+        "embedding_dim": 64,
+        "hidden_dim": 64,
+        "dropout": 0.1
+      },
+      "cnn": {
+        "embedding_dim": 64,
+        "num_filters": 32,
+        "kernel_sizes": [
+          3,
+          4,
+          5
+        ],
+        "dropout": 0.1
+      },
+      "transformer": {
+        "embedding_dim": 64,
+        "ffn_dim": 128,
+        "dropout": 0.1,
+        "pooling": "max"
+      }
+    },
+    "paths": {
+      "artifacts_dir": "artifacts",
+      "results_dir": "results"
+    }
+  },
+  "data": {
+    "version": "emotion_binary_dedup_v1",
+    "processed_dir": "/home/grcc/dev/python程序设计/Transformer_Emo/dataset/processed/emotion_binary_dedup_v1",
+    "sha256": {
+      "train": "6b386e675b6467c3fa2995fc09489db69efb26e3c88c383b941f4687b900c600",
+      "validation": "a8b13860154251c247f283dc92ca34947e9ec58fe7e56426ed2c27e4a76f4d46",
+      "test": "3129189d327a747f436db86f39572d27205c6126450883ec4c96941e0e0a29fa"
+    }
+  },
+  "vocab": {
+    "path": "/home/grcc/dev/python程序设计/Transformer_Emo/artifacts/vocab.json",
+    "sha256": "019e01a6280d7abe3ec10a2014f02ec4689b42c8a729a3d69d88a3fffa20df59",
+    "size": 10000
+  },
+  "parameters": {
+    "total": 673602,
+    "embedding": 640000,
+    "non_embedding": 33602
+  },
+  "device": {
+    "device": "cpu",
+    "python_version": "3.14.10",
+    "torch_version": "2.9.1+cpu",
+    "num_threads": 8,
+    "device_name": "AMD Ryzen 7 6800HS Creator Edition"
+  },
+  "timing": {
+    "train_seconds": 16.938,
+    "scope": "首个训练 batch 至最后一轮验证结束；含逐 epoch 验证，不含 checkpoint 写盘和测试评估",
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.6649,
+        "val_loss": 0.5037,
+        "val_accuracy": 0.7473,
+        "val_macro_f1": 0.7371,
+        "epoch_seconds": 3.303
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1631,
+        "val_loss": 0.1111,
+        "val_accuracy": 0.9681,
+        "val_macro_f1": 0.9679,
+        "epoch_seconds": 3.357
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0537,
+        "val_loss": 0.1257,
+        "val_accuracy": 0.9676,
+        "val_macro_f1": 0.9674,
+        "epoch_seconds": 3.431
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0383,
+        "val_loss": 0.1506,
+        "val_accuracy": 0.9619,
+        "val_macro_f1": 0.9615,
+        "epoch_seconds": 3.397
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0296,
+        "val_loss": 0.1497,
+        "val_accuracy": 0.9676,
+        "val_macro_f1": 0.9674,
+        "epoch_seconds": 3.45
+      }
+    ],
+    "checkpoint_write_seconds": 0.007
+  },
+  "best_val_metrics": {
+    "accuracy": 0.9681,
+    "macro_f1": 0.9679,
+    "per_class": {
+      "Negative": {
+        "precision": 0.9656,
+        "recall": 0.9759,
+        "f1": 0.9707,
+        "support": 1036
+      },
+      "Positive": {
+        "precision": 0.9712,
+        "recall": 0.959,
+        "f1": 0.9651,
+        "support": 879
+      }
+    },
+    "confusion_matrix": [
+      [
+        1011,
+        25
+      ],
+      [
+        36,
+        843
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.9793,
+    "macro_f1": 0.979,
+    "per_class": {
+      "Negative": {
+        "precision": 0.9771,
+        "recall": 0.9861,
+        "f1": 0.9816,
+        "support": 1080
+      },
+      "Positive": {
+        "precision": 0.9822,
+        "recall": 0.9707,
+        "f1": 0.9764,
+        "support": 854
+      }
+    },
+    "confusion_matrix": [
+      [
+        1065,
+        15
+      ],
+      [
+        25,
+        829
+      ]
+    ],
+    "model": "transformer",
+    "seed": 42,
+    "split": "test",
+    "count": 1934,
+    "loss": 0.0675,
+    "best_epoch": 2,
+    "majority_baseline": {
+      "label": 0,
+      "label_name": "Negative",
+      "train_counts": {
+        "0": 8751,
+        "1": 6639
+      },
+      "eval_count": 1934,
+      "accuracy": 0.5584
+    },
+    "parameter_counts": {
+      "total": 673602,
+      "embedding": 640000,
+      "non_embedding": 33602
+    },
+    "device": {
+      "device": "cpu",
+      "python_version": "3.14.10",
+      "torch_version": "2.9.1+cpu",
+      "num_threads": 8,
+      "device_name": "AMD Ryzen 7 6800HS Creator Edition"
+    },
+    "data": {
+      "version": "emotion_binary_dedup_v1",
+      "sha256": {
+        "train": "6b386e675b6467c3fa2995fc09489db69efb26e3c88c383b941f4687b900c600",
+        "validation": "a8b13860154251c247f283dc92ca34947e9ec58fe7e56426ed2c27e4a76f4d46",
+        "test": "3129189d327a747f436db86f39572d27205c6126450883ec4c96941e0e0a29fa"
+      }
+    },
+    "train_seconds": 16.938
+  },
+  "checkpoint": "/home/grcc/dev/python程序设计/Transformer_Emo/artifacts/transformer_max_seed42.pt"
+}

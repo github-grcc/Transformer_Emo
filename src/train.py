@@ -97,10 +97,21 @@ def train_experiment(
     batch_size: int | None = None,
     learning_rate: float | None = None,
     num_threads: int | None = None,
+    pooling: str | None = None,
     artifacts_dir: str | Path | None = None,
     results_dir: str | Path | None = None,
 ) -> dict:
     """训练一个模型，返回运行摘要；测试集只在选模完成后评估一次。"""
+    config = json.loads(json.dumps(config))
+    if pooling is not None:
+        if model_name != "transformer":
+            raise ValueError("池化消融只对 transformer 开放")
+        config["models"]["transformer"]["pooling"] = pooling
+    pooling_name = config["models"].get(model_name, {}).get("pooling")
+    run_name = model_name
+    if model_name == "transformer" and pooling_name not in (None, "mean"):
+        run_name = f"transformer_{pooling_name}"
+
     seed = config["seed"] if seed is None else seed
     device = select_device(device or config["training"]["device"])
     configure_threads(
@@ -162,9 +173,9 @@ def train_experiment(
 
     patience = config["training"]["early_stopping_patience"]
     results_dir = resolve_path(results_dir or config["paths"]["results_dir"])
-    run_dir = results_dir / model_name / f"seed{seed}"
+    run_dir = results_dir / run_name / f"seed{seed}"
     run_dir.mkdir(parents=True, exist_ok=True)
-    checkpoint_path = artifacts_dir / f"{model_name}_seed{seed}.pt"
+    checkpoint_path = artifacts_dir / f"{run_name}_seed{seed}.pt"
 
     history = []
     best_f1 = -1.0
@@ -262,13 +273,16 @@ def train_experiment(
     checkpoint_start = time.perf_counter()
     save_checkpoint(
         checkpoint_path, model, model_name, config["models"][model_name], preprocessor,
-        seed=seed, best_epoch=best_epoch, best_val_metrics=best_val_metrics,
-        config=effective_config, data_info=data_info, device=str(device), timing=timing,
+        seed=seed, run_name=run_name, best_epoch=best_epoch,
+        best_val_metrics=best_val_metrics, config=effective_config,
+        data_info=data_info, device=str(device), timing=timing,
     )
     checkpoint_seconds = time.perf_counter() - checkpoint_start
 
     run = {
         "model": model_name,
+        "run_name": run_name,
+        "pooling": pooling_name,
         "seed": seed,
         "best_epoch": best_epoch,
         "config": effective_config,
@@ -317,6 +331,10 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float)
     parser.add_argument("--num-threads", type=int)
+    parser.add_argument(
+        "--pooling", choices=("mean", "max", "attention"),
+        help="Transformer 池化消融：mean / max / attention",
+    )
     parser.add_argument("--artifacts-dir", type=Path)
     parser.add_argument("--results-dir", type=Path)
     args = parser.parse_args()
@@ -325,6 +343,7 @@ def main() -> None:
         args.model, load_config(args.config), seed=args.seed, device=args.device,
         max_epochs=args.max_epochs, batch_size=args.batch_size,
         learning_rate=args.learning_rate, num_threads=args.num_threads,
+        pooling=args.pooling,
         artifacts_dir=args.artifacts_dir, results_dir=args.results_dir,
     )
 

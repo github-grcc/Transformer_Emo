@@ -1,0 +1,65 @@
+{
+  "accuracy": 0.9783,
+  "macro_f1": 0.978,
+  "per_class": {
+    "Negative": {
+      "precision": 0.9814,
+      "recall": 0.9796,
+      "f1": 0.9805,
+      "support": 1080
+    },
+    "Positive": {
+      "precision": 0.9743,
+      "recall": 0.9766,
+      "f1": 0.9754,
+      "support": 854
+    }
+  },
+  "confusion_matrix": [
+    [
+      1058,
+      22
+    ],
+    [
+      20,
+      834
+    ]
+  ],
+  "model": "transformer",
+  "seed": 2026,
+  "split": "test",
+  "count": 1934,
+  "loss": 0.0752,
+  "best_epoch": 3,
+  "majority_baseline": {
+    "label": 0,
+    "label_name": "Negative",
+    "train_counts": {
+      "0": 8751,
+      "1": 6639
+    },
+    "eval_count": 1934,
+    "accuracy": 0.5584
+  },
+  "parameter_counts": {
+    "total": 673602,
+    "embedding": 640000,
+    "non_embedding": 33602
+  },
+  "device": {
+    "device": "cpu",
+    "python_version": "3.14.10",
+    "torch_version": "2.9.1+cpu",
+    "num_threads": 8,
+    "device_name": "AMD Ryzen 7 6800HS Creator Edition"
+  },
+  "data": {
+    "version": "emotion_binary_dedup_v1",
+    "sha256": {
+      "train": "6b386e675b6467c3fa2995fc09489db69efb26e3c88c383b941f4687b900c600",
+      "validation": "a8b13860154251c247f283dc92ca34947e9ec58fe7e56426ed2c27e4a76f4d46",
+      "test": "3129189d327a747f436db86f39572d27205c6126450883ec4c96941e0e0a29fa"
+    }
+  },
+  "train_seconds": 20.773
+}
